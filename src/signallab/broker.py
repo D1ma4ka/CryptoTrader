@@ -158,6 +158,10 @@ class Broker:
         self._seen = {}
         self._time = None
 
+    def cancel_pending(self, pair: str):
+        """Отмена локальной заявки при разрыве наблюдения, без изменения остатков."""
+        self._books[pair].pending = None
+
     def replay(self, events):
         for event in events:
             entry = self.on_event(event)
