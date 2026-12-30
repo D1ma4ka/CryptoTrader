@@ -41,6 +41,11 @@ def doctor():
     checks = dict(python=sys.version_info[:2] == (3, 12), duckdb=version("duckdb") == "1.4.4",
                   web=Path("web/dist/index.html").is_file(), code=code_digest() == expected["python_code"],
                   config=load_protocol()[1] == expected["config"])
+    if Path("REVISION").exists():
+        hashes = json.loads(Path("UI-SHA256.json").read_text())
+        files = {str(p): file_digest(p) for p in Path("web/dist").rglob("*")
+                 if p.is_file() and not p.name.startswith(".")}
+        checks["assets"] = files == hashes
     print(platform.system(), platform.python_version(), checks)
     if not all(checks.values()):
         raise SystemExit("Проверка установки не пройдена. Сверьте версию с отчётом T12.")

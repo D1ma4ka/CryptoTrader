@@ -23,4 +23,4 @@ fi
 "$python" scripts/maintenance.py doctor
 if [ "${1:-}" = "--check" ]; then exit 0; fi
 echo "Сервер доступен только на этом компьютере. Остановка — Control+C."
-exec "$python" -m signallab.server
+exec "$python" scripts/launch.py "$@"
