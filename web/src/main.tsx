@@ -7,7 +7,7 @@ import {Sources} from './Sources'
 import {Bars,Buddy,Line,fmt,stamp} from './charts'
 
 type Trade={forecast?:{fit_at:string,snapshot:string},at:string,pair:string,side:'buy'|'sell'|'wait',price:number,previous:number,status:string,reason:string,ready_at:string,fill:null|{quantity:string,price:string,fee:string,order_at:string,fill_at:string},sources:{event_id:string,version:number,available_at:string}[]}
-type Row={at:string,equity:string,cash:string,fees:string,benchmark:string,decisions:Trade[]}
+type Row={positions:Record<string,string>,at:string,equity:string,cash:string,fees:string,benchmark:string,decisions:Trade[]}
 type Section={dataset:string,start:string,benchmark_start:string,rows:Row[],month:string,name:string}
 const strategies:Record<string,string>={trend:'Часовой тренд',ridge:'Регрессия',cash:'Кэш',hold:'Удержание',passive:'Корзина'}
 const months=['Январь','Февраль','Март','Апрель','Май','Июнь']
@@ -81,6 +81,9 @@ function App(){
  const active=[true,last.decisions.some(d=>d.side!=='wait'),last.decisions.some(d=>d.fill)][i]
  return <div key={name}><Buddy key={pos} index={i} active={active&&motion&&state!=='delay'}/><b>{name}</b><small>{state==='delay'?'Пауза':!active?'Ожидание':['Получены','Решение','Исполнено'][i]}</small></div>
  })}</div></section></div></div>
+ <section className="source"><h2>Позиции и расходы</h2>
+ <p>{Object.entries(last.positions).map(([asset,q])=>asset+' · '+q).join(' / ')}</p>
+ <p>Деньги · {money(+last.cash)} · Комиссии с начала эксперимента · {money(+last.fees)}</p></section>
  <section id="log"><div className="between"><h2>Журнал решений <span>{journal.length}</span></h2>
  <label className="pick mini"><select aria-label="Фильтр" value={filter} onChange={e=>select(e.target.value)}><option value="all">Все решения</option>{Object.entries(actions).map(([v,n])=><option key={v} value={v}>{n}</option>)}</select><ChevronDown size={14}/></label></div>
  <div className="row labels"><span>Время UTC</span><span>Пара</span><span>Решение</span><span>Цена, USDT</span><span>Обоснование</span></div>

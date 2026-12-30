@@ -55,6 +55,31 @@ def check(browser, width):
         expect(p.get_by_role("status")).not_to_have_text("Загрузка…")
         expect(equity).to_have_count(0)
         assert p.evaluate("document.body.scrollWidth") <= width
+    p.get_by_label("Источник").select_option("demo")
+    expect(equity).to_be_visible()
+    for name in ("hold", "cash", "passive"):
+        with p.expect_response("**/api/demo/" + name + "/2026-01"):
+            p.get_by_label("Стратегия").select_option(name)
+        expect(p.get_by_text("Позиции и расходы")).to_be_visible()
+    p.get_by_label("В начало").click()
+    expect(slider).to_have_value("1")
+    p.get_by_label("Настройки").click()
+    p.get_by_label("Без движения").uncheck()
+    p.get_by_label("Без движения").check()
+    p.get_by_role("button", name="Закрыть").click()
+    for state, selector in (("loss", ".capital .negative"), ("empty", ".notice"),
+                            ("delay", ".warn"), ("error", ".notice")):
+        p.get_by_label("Настройки").click()
+        p.get_by_label("Сценарий").select_option(state)
+        expect(p.locator(selector)).to_be_visible()
+        if state == "delay":
+            expect(equity).to_be_visible()
+        if state != "loss":
+            expect(p.get_by_label("Скачать отчёт")).to_be_disabled()
+        assert p.evaluate("document.body.scrollWidth") <= width
+        p.screenshot(path=f"docs/screens/{state}-{width}.png")
+    p.get_by_text("Вернуться к расчёту").click()
+    expect(equity).to_be_visible()
     assert not errors, errors
     p.close()
     print(width, "OK")

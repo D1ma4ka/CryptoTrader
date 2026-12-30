@@ -31,3 +31,15 @@ def test_api_is_local_and_separated(tmp_path):
         finally:
             server.shutdown()
     assert paper(tmp_path)["rows"] == [] and "report" not in history(tmp_path)
+
+
+def test_positions_include_prior_month():
+    from decimal import Decimal
+    from signallab.baselines import compare
+    from signallab.dashboard import section
+
+    rows = section(compare(), "passive", "2026-06")["rows"]
+    for row in rows:
+        assert all(q > 0 for q in row["positions"].values())
+        value = sum(row["positions"][d["pair"]] * Decimal(d["price"]) for d in row["decisions"])
+        assert row["cash"] + value == row["equity"]

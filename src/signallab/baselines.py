@@ -139,6 +139,7 @@ def simulate(name, rows, protocol, predict=None):
         stats["exposure"] += (equity - result.cash) / equity
         stats["steps"] += 1
         trace.append(dict(at=at, equity=equity, cash=result.cash, fees=result.fees,
+                          positions={b.pair: b.quantity for b in result.balances},
                           decisions=decisions))
     for stats in monthly.values():
         stats["exposure"] /= stats["steps"]
