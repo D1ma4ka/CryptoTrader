@@ -154,9 +154,16 @@ def collect(root, start, end, *, symbols=PAIRS, fetch=get, snapshot=False):
         raise ValueError("Проверьте список инструментов")
     report = {}
     journal = root / "attempts.jsonl"
+    def checkpoint(complete=False):
+        for stats in report.values():
+            stats["coverage"] = stats["rows"] / stats["expected"]
+        save(root / "coverage.json", dict(start=start.isoformat(), end=end.isoformat(),
+             pairs=report, scan_complete=complete, updated_at=now().isoformat()))
+
     for symbol in symbols:
-        stats = dict(expected=(end - start) // HOUR, rows=0, gaps=[], errors=[])
-        report[symbol] = stats
+        report[symbol] = dict(expected=(end - start) // HOUR, rows=0, gaps=[], errors=[])
+    checkpoint()
+    for symbol, stats in report.items():
         current = start
         while current < end:
             try:
@@ -170,16 +177,19 @@ def collect(root, start, end, *, symbols=PAIRS, fetch=get, snapshot=False):
                 stats["errors"].append(error)
                 # При сетевой блокировке или лимите не повторяем запросы ко всему архиву.
                 if isinstance(exc, OSError) and getattr(exc, "code", None) != 404:
+                    checkpoint()
                     raise
+            checkpoint()
             current = next_month(current)
-        stats["coverage"] = stats["rows"] / stats["expected"]
         if snapshot:
             try:
                 stats["current_status"] = rules(root, symbol, fetch)
             except (OSError, ValueError, KeyError) as exc:
                 log(journal, symbol=symbol, source=INFO, reason=str(exc))
+                stats["errors"].append(dict(source=INFO, reason=str(exc)))
+                checkpoint()
                 raise
-    save(root / "coverage.json", dict(start=start.isoformat(), end=end.isoformat(), pairs=report))
+    checkpoint(True)
     return report
 
 
@@ -197,7 +207,7 @@ def main():
     try:
         report = collect(ROOT, args.start, args.end, symbols=args.symbols, snapshot=args.rules)
     except (OSError, ValueError, KeyError) as exc:
-        raise SystemExit(f"Сбор прерван: {exc}") from exc
+        raise SystemExit(f"Сбор прерван: {exc}. См. {ROOT}/attempts.jsonl. После устранения причины повторите команду для продолжения.") from exc
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if any(r["errors"] or r["gaps"] for r in report.values()):
         raise SystemExit(1)

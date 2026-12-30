@@ -27,6 +27,8 @@ def history(root=MARKET):
         return dict(dataset="history", message="Нет отчёта покрытия. Загрузите разрешённые месяцы через signallab.market.")
     report = json.loads(file.read_text())
     validate(datetime.fromisoformat(report["start"]), datetime.fromisoformat(report["end"]))
+    if report.get("scan_complete") is False:
+        return dict(dataset="history", report=report, message="Сбор не завершён. Покрытие предварительное. Проверьте attempts.jsonl.")
     return dict(dataset="history", report=report,
                 message="Покрытие архива. Историческая доступность цен и правила торговли не подтверждены.")
 

@@ -98,3 +98,21 @@ def test_status_snapshot_only(tmp_path):
     assert json.loads(file.read_text())["historical"] is False
     with pytest.raises(ValueError):
         rules(tmp_path, PAIRS[1], lambda _: raw)
+
+
+def test_interrupted_scan_replaces_old_coverage(tmp_path):
+    from signallab.server import history
+
+    def blocked(url):
+        raise OSError("403")
+
+    collect(tmp_path, START, next_month(START), symbols=PAIRS[:1], fetch=archive(bar(BASE), []))
+    with pytest.raises(OSError):
+        collect(tmp_path, START, LOCK_START, fetch=blocked)
+    response = history(tmp_path)
+    assert "не завершён" in response["message"]
+    report = response["report"]
+    assert report["scan_complete"] is False
+    assert set(report["pairs"]) == set(PAIRS)
+    assert report["pairs"]["BTCUSDT"]["rows"] == 1
+    assert report["pairs"]["BTCUSDT"]["errors"][0]["reason"] == "403"
