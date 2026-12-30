@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .baselines import CASH, costs
 from .broker import Broker, Intent, Quote, Rules, round_step
-from .events import check_instant
+from .events import check_instant, check_interval
 from .market import INFO, number
 from .protocol import load_protocol
 from .public import get, log, now
@@ -52,7 +52,10 @@ class Tick:
 
 
 def poll(restart, fetch=get, clock=now):
-    check_instant(clock())
+    start = clock()
+    check_instant(start)
+    # 24-часовой ответ включает данные до момента опроса.
+    check_interval(start - timedelta(days=1, minutes=1), start)
     obj = json.loads(fetch(URL))
     received = clock()
     check_instant(received)
@@ -61,6 +64,7 @@ def poll(restart, fetch=get, clock=now):
         raise ValueError("Неверная пара или единицы времени")
     event = datetime(1970, 1, 1, tzinfo=UTC) + timedelta(milliseconds=stamp)
     check_instant(event)
+    check_interval(event - timedelta(days=1, minutes=1), event)
     if event > received:
         raise ValueError("Проверьте синхронизацию часов UTC")
     return Tick(event, received, number(obj["bidPrice"]), number(obj["askPrice"]),

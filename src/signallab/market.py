@@ -45,6 +45,7 @@ def number(value):
 
 
 def parse_archive(blob, filename, start, end):
+    validate(start, end)
     rows = {}
     base = int(start.timestamp()) * 1_000_000
     with ZipFile(BytesIO(blob)) as archive:

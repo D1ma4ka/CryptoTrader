@@ -1,0 +1,18 @@
+{
+  "baselines": "d4324a1c582358434f9f9f89719d695a2079fa920efb095e595ff0fca6d28db8",
+  "config": "732c3f3004a3c3f8bb49ccbe02242a4df31c049b400c85305d37b4c161a7a985",
+  "data": "e9a1d85a8eccb30f146bd3409582ae940c5aa2670ade8672d970db0c2f4d1980",
+  "dependencies": "6f334dd3cbec7d581392eb3f0f6eb2594e660f8b23ca144c15a184f49ebc359b",
+  "holdout_authorized": false,
+  "independent_review": false,
+  "price_predictions": "e2eb9eb1bafda0ecc6b7bc4f4097fa594d29dbfc4f0551723d16f1a242ac32a1",
+  "price_run": "f694710f88b46e74a056a830d2bd231479082918b9244b58c526225fc83073d7",
+  "protocol": "1b9c5c33d5b80b53014123e861f4a08d593c9f742da5374b997b5d2ad392145f",
+  "python_code": "f4a73581d21f65119643767e4d1cf67029a93c319ea280384cf4d4a30e48e8fa",
+  "scope": "synthetic-only",
+  "synthetic_models": "27eab76fc91e02908d8f596910b3dba555628c22ef1611e2928c7ace7b486e3e",
+  "synthetic_text_models": "1c5e3f77d49ca7eac5302283d42020e345cfca19eab31c56ecd2969c8ed29f2b",
+  "tests": "636bc193b6a514c3f472cee66aae5872ca2fa30cbe4f025d5f47e81076c653f6",
+  "text_runs": "a502684f1f6554272fc67b8bacd7568fba8634c986d33a59849911bef305e450",
+  "ui": "ea51d968d35d2d004843577484be534c63657e1e02c1b44ba26f23a6afbf75e1"
+}

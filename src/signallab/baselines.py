@@ -58,6 +58,8 @@ def fixture(protocol):
 
 def quote(row, seconds):
     at = row.decision_at + timedelta(seconds=seconds)
+    if row.current.available_at >= at:
+        raise ValueError("Цена ещё не была доступна на момент котировки")
     price = D(row.current.close)
     return Quote(f"{row.current.event_id}:{seconds}", row.current.pair, at, at, price,
                  price + D("0.20"), D("1000"))
