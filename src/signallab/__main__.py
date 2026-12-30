@@ -27,17 +27,21 @@ def trace(decision: Decision) -> dict:
     }
 
 
-def demo() -> dict:
-    events, digest = load_day()
+def code_digest() -> str:
     package = files("signallab")
     code = sha256()
     for path in sorted(package.iterdir(), key=lambda p: p.name):
         if path.name.endswith(".py"):
             code.update(path.name.encode() + b"\0" + path.read_bytes())
+    return code.hexdigest()
+
+
+def demo() -> dict:
+    events, digest = load_day()
     return {
         "dataset": "СИНТЕТИКА",
         "data_sha256": digest,
-        "code_sha256": code.hexdigest(),
+        "code_sha256": code_digest(),
         "config": {
             "start": DAY,
             "end_exclusive": END,

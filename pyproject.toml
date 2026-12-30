@@ -4,8 +4,8 @@ build-backend = "flit_core.buildapi"
 
 [project]
 name = "signallab"
-version = "0.1.0"
-description = "Offline synthetic as-of replay for SignalLab"
+version = "0.4.0"
+description = "SignalLab spot data research and virtual execution"
 requires-python = ">=3.12,<3.13"
 dependencies = ["duckdb==1.4.4"]
 
