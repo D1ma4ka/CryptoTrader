@@ -11,3 +11,7 @@ Binance в Cloud возвращает 403, исторические статус
 ## [T02-revision-01](progress/T02-revision-01.md) · audit/T12-revision · 4a4a062
 
 Проверить восстановление T09 после сетевого сбоя.
+
+## [T09-revision-01](progress/T09-revision-01.md) · audit/T12-revision · 6321667
+
+Проверить отображение виртуальных исполнений и расходов в T11.
