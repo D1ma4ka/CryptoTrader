@@ -70,3 +70,4 @@ dialog p,dialog label{margin:16px 0;line-height:1.8;display:block}dialog select{
  .assistants{margin-top:10px}.row{grid-template-columns:1.2fr 1fr 1fr 12px;gap:3px;font-size:11px;padding:0;height:47px}.row span:nth-child(4),h2 span{display:none}
  .row em{font-size:10px;padding:4px 6px}#log{margin-top:12px}#log h2{font-size:14px}.mini{font-size:11px}
 }
+.tag select,.heading p select{font:inherit;color:inherit;background:transparent;border:none;padding:0;max-width:100%}.source article{padding:16px 0;border-bottom:1px solid var(--stroke)}.source>p{margin-top:20px;overflow-wrap:anywhere}
