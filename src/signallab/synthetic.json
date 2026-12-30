@@ -1,0 +1,107 @@
+[
+  {
+    "kind": "candle",
+    "source": "synthetic",
+    "event_id": "AAA-0",
+    "version": 1,
+    "pair": "AAA/USDT",
+    "event_at": "2025-01-02T10:00:00Z",
+    "first_seen_at": "2025-01-02T10:01:01Z",
+    "delay_ms": 1000,
+    "close": 100
+  },
+  {
+    "kind": "candle",
+    "source": "synthetic",
+    "event_id": "AAA-1",
+    "version": 1,
+    "pair": "AAA/USDT",
+    "event_at": "2025-01-02T10:01:00Z",
+    "first_seen_at": "2025-01-02T10:02:01Z",
+    "delay_ms": 1000,
+    "close": 103
+  },
+  {
+    "kind": "candle",
+    "source": "synthetic",
+    "event_id": "AAA-2",
+    "version": 1,
+    "pair": "AAA/USDT",
+    "event_at": "2025-01-02T10:02:00Z",
+    "first_seen_at": "2025-01-02T10:03:01Z",
+    "delay_ms": 1000,
+    "close": 99
+  },
+  {
+    "kind": "candle",
+    "source": "synthetic",
+    "event_id": "AAA-3",
+    "version": 1,
+    "pair": "AAA/USDT",
+    "event_at": "2025-01-02T10:03:00Z",
+    "first_seen_at": "2025-01-02T10:04:01Z",
+    "delay_ms": 1000,
+    "close": 98
+  },
+  {
+    "kind": "candle",
+    "source": "synthetic",
+    "event_id": "BBB-0",
+    "version": 1,
+    "pair": "BBB/USDT",
+    "event_at": "2025-01-02T10:00:00Z",
+    "first_seen_at": "2025-01-02T10:02:14Z",
+    "delay_ms": 1000,
+    "close": 200
+  },
+  {
+    "kind": "candle",
+    "source": "synthetic",
+    "event_id": "BBB-1",
+    "version": 1,
+    "pair": "BBB/USDT",
+    "event_at": "2025-01-02T10:01:00Z",
+    "first_seen_at": "2025-01-02T10:02:01Z",
+    "delay_ms": 1000,
+    "close": 198
+  },
+  {
+    "kind": "candle",
+    "source": "synthetic",
+    "event_id": "BBB-3",
+    "version": 1,
+    "pair": "BBB/USDT",
+    "event_at": "2025-01-02T10:03:00Z",
+    "first_seen_at": "2025-01-02T10:04:01Z",
+    "delay_ms": 1000,
+    "close": 201
+  },
+  {
+    "kind": "news",
+    "source": "synthetic",
+    "event_id": "note-A",
+    "version": 1,
+    "pair": "AAA/USDT",
+    "event_at": "2025-01-02T10:00:20Z",
+    "published_at": "2025-01-02T10:00:30Z",
+    "first_seen_at": "2025-01-02T10:02:09Z",
+    "delay_ms": 1000,
+    "original_zone": "UTC",
+    "time_origin": "synthetic-script",
+    "tone": 1
+  },
+  {
+    "kind": "news",
+    "source": "synthetic",
+    "event_id": "note-A",
+    "version": 2,
+    "pair": "AAA/USDT",
+    "event_at": "2025-01-02T10:00:20Z",
+    "published_at": "2025-01-02T10:02:12Z",
+    "first_seen_at": "2025-01-02T10:02:19Z",
+    "delay_ms": 1000,
+    "original_zone": "UTC",
+    "time_origin": "synthetic-script",
+    "tone": -1
+  }
+]
