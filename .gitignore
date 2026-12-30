@@ -21,3 +21,6 @@ runs/
 *.parquet
 *.pt
 *.pkl
+
+node_modules/
+web/public/preview.json
