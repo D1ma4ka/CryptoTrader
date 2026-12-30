@@ -1,4 +1,10 @@
-# Передача SignalLab · T14
+# Передача SignalLab · audit/T12-revision
+
+Актуальная ветка [audit/T12-revision](https://github.com/D1ma4ka/CryptoTrader/tree/audit/T12-revision). Сверить HEAD с origin. [Аудит](progress/T12-independent-audit.md) · [Упаковка](progress/T14-revision-01.md). Проверять scripts/audit.py по docs/audit/T12-revision-01.json. Исходный манифест сохранён для сверки старой версии.
+
+Следующая работа — на Mac проверить установку из ZIP, Market.command и реальные правила, зафиксировать происхождение разрешённых данных. Не смешивать источники и не подключать синтетические веса к потоку. Защищённое окно закрыто, T13 не разрешён.
+
+## Предыдущая передача · T14
 
 Репозиторий D1ma4ka/CryptoTrader. [Последний отчёт](progress/T14.md) · [все этапы](PROGRESS.md) · [протокол](EXPERIMENT.md).
 
@@ -27,3 +33,7 @@ Binance в Cloud возвращает 403, исторические статус
 ## [T12-independent-audit](progress/T12-independent-audit.md) · audit/T12-revision · 3ec584e
 
 Проверить упакованный запуск T14 без включения доступа к T13.
+
+## [T14-revision-01](progress/T14-revision-01.md) · audit/T12-revision · b4d0b17
+
+На чистом Mac проверить ZIP, затем Market.command в пределах января 2025 — июня 2026 и происхождение данных. При запрете сети остановить сетевой этап. Синтетические веса не использовать для реального потока.
