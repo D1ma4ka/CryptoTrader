@@ -15,3 +15,7 @@ Binance в Cloud возвращает 403, исторические статус
 ## [T09-revision-01](progress/T09-revision-01.md) · audit/T12-revision · 6321667
 
 Проверить отображение виртуальных исполнений и расходов в T11.
+
+## [T11-revision-01](progress/T11-revision-01.md) · audit/T12-revision · 4471fc2
+
+Сверить отрицательные контроли T12 и записать отдельный манифест.
