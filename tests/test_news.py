@@ -64,3 +64,12 @@ def test_news_guard(tmp_path):
     with pytest.raises(ValueError):
         poll("collect", tmp_path, source(LOCK_END, POST.replace(b"lang: en", b"lang: fr")),
              lambda: NOW)
+
+
+def test_clock_reversal_between_polls(tmp_path):
+    poll("collect", tmp_path, source(LOCK_END), lambda: NOW)
+    with pytest.raises(ValueError, match="между опросами"):
+        poll("collect", tmp_path, source(LOCK_END, POST + b" edit"),
+             lambda: NOW - timedelta(seconds=1))
+    with sqlite3.connect(tmp_path / "collect.sqlite") as db:
+        assert db.execute("SELECT version,event_at FROM observations").fetchall() == [(1, None)]

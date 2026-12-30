@@ -44,6 +44,8 @@ def messages(rows):
 
 
 def context(row, posts, delay, remove):
+    if delay < timedelta():
+        raise ValueError("Отрицательная задержка текста")
     current = {}
     for p in posts:
         if p.pair != row.current.pair or not (

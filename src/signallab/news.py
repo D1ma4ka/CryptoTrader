@@ -69,13 +69,18 @@ def metadata(content, day):
 
 def observe(db, row):
     last = db.execute(
-        "SELECT version, digest FROM observations WHERE source=? AND article_id=? "
+        "SELECT version, digest, first_seen_at, available_at FROM observations WHERE source=? AND article_id=? "
         "ORDER BY version DESC LIMIT 1", (SOURCE, row["article_id"])
     ).fetchone()
+    if last and datetime.fromisoformat(row["first_seen_at"]) < datetime.fromisoformat(last[3] or last[2]):
+        raise ValueError("Часы наблюдения пошли назад между опросами")
     if last and last[1] == row["digest"]:
         return False
     version = last[0] + 1 if last else 1
-    db.execute("""INSERT INTO observations VALUES (
+    db.execute("""INSERT INTO observations (
+        source,article_id,version,supersedes,language,publication_date,published_at,
+        original_zone,time_origin,first_seen_at,available_at,index_commit_at,revision,url,digest
+        ) VALUES (
         :source,:article_id,:version,:supersedes,:language,:publication_date,:published_at,
         :original_zone,:time_origin,:first_seen_at,:available_at,:index_commit_at,
         :revision,:url,:digest)""",
@@ -102,6 +107,9 @@ def poll(mode, root=ROOT, fetch=get, clock=now):
             publication_date TEXT, published_at TEXT, original_zone TEXT, time_origin TEXT,
             first_seen_at TEXT, available_at TEXT, index_commit_at TEXT, revision TEXT,
             url TEXT, digest TEXT, PRIMARY KEY(source,article_id,version))""")
+        # Дату файла нельзя превращать во время события. NULL означает неизвестно.
+        if "event_at" not in {r[1] for r in db.execute("PRAGMA table_info(observations)")}:
+            db.execute("ALTER TABLE observations ADD COLUMN event_at TEXT")
         with db:
             for url, day, committed, revision in index(start, end, fetch):
                 content = fetch(url)

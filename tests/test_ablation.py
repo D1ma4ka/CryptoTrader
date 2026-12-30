@@ -29,3 +29,11 @@ def test_paired_runs():
             p["snapshot"] for p in runs["price"]["predictions"]]
         assert all(t < p["at"] for p in scenario["predictions"] for _, _, t in p["posts"])
     assert runs["text"]["predictions"] != runs["late"]["predictions"]
+
+
+def test_cannot_advance_a_late_edit():
+    import pytest
+    _, rows = fixture(load_protocol()[0])
+    row = next(r for r in rows if r.decision_at.hour == 4)
+    with pytest.raises(ValueError, match="задержка"):
+        context(row, messages([row]), -timedelta(minutes=1), False)
