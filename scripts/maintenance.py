@@ -37,7 +37,7 @@ def file_digest(path):
 
 
 def doctor():
-    expected = json.loads(Path("docs/audit/T12.json").read_text())
+    expected = json.loads(Path("docs/audit/T12-revision-01.json").read_text())
     checks = dict(python=sys.version_info[:2] == (3, 12), duckdb=version("duckdb") == "1.4.4",
                   web=Path("web/dist/index.html").is_file(), code=code_digest() == expected["python_code"],
                   config=load_protocol()[1] == expected["config"])
