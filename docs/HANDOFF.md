@@ -19,3 +19,7 @@ Binance в Cloud возвращает 403, исторические статус
 ## [T11-revision-01](progress/T11-revision-01.md) · audit/T12-revision · 4471fc2
 
 Сверить отрицательные контроли T12 и записать отдельный манифест.
+
+## [T03-T08-revision-01](progress/T03-T08-revision-01.md) · audit/T12-revision · d8857a6
+
+Расширить T12 проверкой сквозного переобучения при изменении будущего.
