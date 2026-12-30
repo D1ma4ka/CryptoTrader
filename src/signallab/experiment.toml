@@ -1,0 +1,24 @@
+version = 1
+history_start = 2025-01-01T00:00:00Z
+validation_start = 2026-01-01T00:00:00Z
+end_exclusive = 2026-07-01T00:00:00Z
+decision_minutes = 60
+offset_seconds = 10
+horizon_hours = 4
+feature_delay_ms = 500
+label_delay_ms = 1000
+inner_months = 3
+historical_news = false
+seed = 42
+primary_metric = "mean_daily_net_return_delta_news_minus_price"
+secondary_metrics = ["max_drawdown", "turnover", "trade_count", "exposure"]
+max_trials_per_fold = 12
+
+# Предварительные допущения для последующих сравнений, в T05 сделок нет.
+[execution]
+fee_bps_per_side = 10
+slippage_bps_per_side = 10
+spread = "bid_ask"
+participation_bps = 5000
+latency_ms = 2000
+max_quote_age_ms = 5000

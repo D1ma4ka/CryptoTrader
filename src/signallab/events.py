@@ -59,17 +59,20 @@ class Event:
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Candle(Event):
     close: int  # целые условные единицы синтетической цены
+    minutes: int = 1
 
     @property
     def closed_at(self) -> datetime:
-        return self.event_at + BAR
+        return self.event_at + self.minutes * BAR
 
     def __post_init__(self) -> None:
         Event.__post_init__(self)
+        if type(self.minutes) is not int or self.minutes not in (1, 60):
+            raise ValueError("Разрешены только 1m и 1h")
         check_interval(self.event_at, self.closed_at)
         check_instant(self.closed_at)
-        if self.event_at.second or self.event_at.microsecond:
-            raise ValueError("Открытие должно совпадать с началом минуты")
+        if self.event_at.minute % self.minutes or self.event_at.second or self.event_at.microsecond:
+            raise ValueError("Открытие должно совпадать с началом интервала")
         if self.first_seen_at < self.closed_at:
             raise ValueError("Итоговая цена получена до закрытия")
         if type(self.close) is not int or self.close <= 0:

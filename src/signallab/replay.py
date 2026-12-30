@@ -24,12 +24,11 @@ def clock(times: Iterable[datetime]) -> Iterator[datetime]:
         previous = at
 
 
-def replay(
+def snapshots(
     events: Iterable[Record],
     times: Iterable[datetime],
     pairs: tuple[str, ...],
-    strategy: Callable[[Snapshot], Signal] = decide,
-) -> Iterator[Decision]:
+) -> Iterator[Snapshot]:
     if any(type(pair) is not str or not pair for pair in pairs) or len(set(pairs)) != len(pairs):
         raise ValueError("Нужны уникальные названия пар")
 
@@ -44,6 +43,11 @@ def replay(
     pending = next(stream, None)
     visible: dict[tuple, Record] = {}
     seen = set()
+    # Для каждого такта нужны только два последних открытия, включая поздние правки.
+    bars = {pair: {} for pair in pairs}
+    news = {pair: {} for pair in pairs}
+    occupied = {}
+    intervals = {}
     for at in clock(times):
         while pending is not None and pending.available_at < at:
             item = pending
@@ -57,16 +61,30 @@ def replay(
                 raise ValueError("Версия изменила время исходного события")
             if old is None or item.version > old.version:
                 visible[key] = item
+                if item.pair in bars and isinstance(item, Candle):
+                    if intervals.setdefault(item.pair, item.minutes) != item.minutes:
+                        raise ValueError("Нельзя смешивать интервалы одной пары")
+                    if occupied.setdefault((item.pair, item.event_at), key) != key:
+                        raise ValueError("Две свечи одной пары на один интервал")
+                    recent = bars[item.pair]
+                    recent[item.event_at] = item
+                    if len(recent) > 2:
+                        del recent[min(recent)]
+                elif item.pair in news:
+                    news[item.pair][key] = item
             pending = next(stream, None)
 
         for pair in pairs:
-            known = sorted(
-                (e for e in visible.values() if e.pair == pair),
-                key=lambda e: (e.event_at, e.source, e.event_id),
-            )
-            bars = tuple(e for e in known if isinstance(e, Candle))
-            if len({bar.event_at for bar in bars}) != len(bars):
-                raise ValueError("Две свечи одной пары на одну минуту")
-            news = tuple(e for e in known if isinstance(e, News))
-            snapshot = Snapshot(at, pair, bars[-2:], news)
-            yield Decision(snapshot, strategy(snapshot))
+            candles = tuple(bars[pair][t] for t in sorted(bars[pair]))
+            posts = sorted(news[pair].values(), key=lambda e: (e.event_at, e.source, e.event_id))
+            yield Snapshot(at, pair, candles, tuple(posts))
+
+
+def replay(
+    events: Iterable[Record],
+    times: Iterable[datetime],
+    pairs: tuple[str, ...],
+    strategy: Callable[[Snapshot], Signal] = decide,
+) -> Iterator[Decision]:
+    for snapshot in snapshots(events, times, pairs):
+        yield Decision(snapshot, strategy(snapshot))

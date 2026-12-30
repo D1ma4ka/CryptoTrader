@@ -18,7 +18,8 @@ def decide(snapshot: Snapshot) -> Signal:
     if len(candles) < 2:
         return Signal(None, tone, "мало данных")
     previous, current = candles[-2:]
-    if previous.closed_at != current.event_at or snapshot.decision_at - current.closed_at >= BAR:
+    age = snapshot.decision_at - current.closed_at
+    if previous.closed_at != current.event_at or age >= current.minutes * BAR:
         return Signal(None, tone, "пропуск")
     change = current.close - previous.close
     score = (change > 0) - (change < 0) + tone
