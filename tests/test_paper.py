@@ -56,3 +56,35 @@ def test_public_units():
     raw["closeTime"] *= 1000
     with pytest.raises(ValueError):
         poll(False, lambda _: json.dumps(raw), lambda: DAY)
+
+
+def test_reconnect_cancels_pending_and_rechecks_rules(tmp_path, monkeypatch):
+    from signallab import paper
+
+    checks = []
+    restarts = []
+    events = iter([tick(0, 100), tick(2, 101), None, tick(6, 102, restart=True)])
+
+    def feed(restart):
+        restarts.append(restart)
+        event = next(events)
+        if event is None:
+            raise TimeoutError("offline")
+        return event
+
+    monkeypatch.setattr(paper, "instruments", lambda: checks.append(True) or RULES)
+    monkeypatch.setattr(paper, "poll", feed)
+    monkeypatch.setattr(paper.time, "sleep", lambda _: None)
+    run(tmp_path, "live", 4)
+    last = json.loads(run(tmp_path, "replay", 1))
+    assert restarts == [True, False, False, True] and len(checks) == 2
+    assert last["reason"] == "прогрев" and not last["pending"] and D(last["position"]) == 0
+    assert "offline" in (tmp_path / "sessions.jsonl").read_text()
+
+
+def test_replay_checks_primary_key():
+    db = sqlite3.connect(":memory:")
+    Journal(db, RULES).append(tick(0, 100))
+    db.execute("UPDATE ticks SET id='other'")
+    with pytest.raises(ValueError, match="ID"):
+        Journal(db)

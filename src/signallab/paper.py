@@ -5,6 +5,7 @@ import fcntl
 import json
 import sqlite3
 import time
+from urllib.error import HTTPError, URLError
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal as D
@@ -134,8 +135,11 @@ class Journal:
             raise ValueError("Пока нет записи потока")
         self.session = Session(rules)
         self.latest = None
-        for raw, expected in db.execute("SELECT raw,result FROM ticks ORDER BY rowid"):
-            self.latest = self.session.step(Tick.parse(raw))
+        for key, raw, expected in db.execute("SELECT id,raw,result FROM ticks ORDER BY rowid"):
+            tick = Tick.parse(raw)
+            if key != tick.event.isoformat():
+                raise ValueError("ID расходится с журналом")
+            self.latest = self.session.step(tick)
             if encode(self.latest) != expected:
                 raise ValueError("Повтор расходится с журналом. Опрос остановлен.")
 
@@ -168,12 +172,27 @@ def run(root, command, samples):
             if command == "replay":
                 return encode(journal.latest)
             restart = True
+            failures = 0
             for i in range(samples):
                 if pause.exists():
                     break
-                if i and i % 30 == 0 and instruments() != journal.session.rules:
-                    raise ValueError("Изменились правила")
-                tick = poll(restart)
+                try:
+                    if i and (restart or i % 30 == 0) and instruments() != journal.session.rules:
+                        raise ValueError("Изменились правила")
+                    tick = poll(restart)
+                except (URLError, TimeoutError, ConnectionError) as exc:
+                    cause = getattr(exc, "reason", exc)
+                    transient = (isinstance(cause, (TimeoutError, ConnectionError))
+                                 or isinstance(exc, HTTPError) and exc.code in (502, 503, 504))
+                    failures += 1
+                    if not transient or failures >= 4 or i + 1 == samples:
+                        raise
+                    restart = True
+                    delay = 2 ** failures
+                    log(root / "sessions.jsonl", error=str(exc), retry_seconds=delay)
+                    time.sleep(delay)
+                    continue
+                failures = 0
                 if pause.exists():
                     break
                 result = journal.append(tick)
