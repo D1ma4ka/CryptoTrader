@@ -20,3 +20,7 @@
 | [T12](T12.md) | [`5167f8fd2`](https://github.com/D1ma4ka/CryptoTrader/commit/5167f8fd217640b313632aa1867d2f806135f476) · `task/T12-audit-prep` |
 | [T13](T13.md) | Закрыто до отдельного решения владельца |
 | [T14](T14.md) | Подготовка упаковки, без наблюдения |
+
+## [T02-revision-01](T02-revision-01.md) · audit/T12-revision · 4a4a062
+
+Проверить восстановление T09 после сетевого сбоя.
