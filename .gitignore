@@ -24,3 +24,6 @@ runs/
 
 node_modules/
 web/public/preview.json
+backups/
+exports/
+*.zip
