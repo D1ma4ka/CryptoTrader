@@ -36,3 +36,7 @@
 ## [T03-T08-revision-01](T03-T08-revision-01.md) · audit/T12-revision · d8857a6
 
 Расширить T12 проверкой сквозного переобучения при изменении будущего.
+
+## [T12-independent-audit](T12-independent-audit.md) · audit/T12-revision · 3ec584e
+
+Проверить упакованный запуск T14 без включения доступа к T13.
